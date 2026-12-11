@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GovE-Citizen Digital Identity Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f4f8; padding: 40px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #1a365d; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+        button { margin-top: 15px; padding: 10px 15px; background: #2b6cb0; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #2c5282; }
+        .result { margin-top: 15px; padding: 10px; background: #edf2f7; border-radius: 4px; font-family: monospace; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>GovE-Citizen Portal</h2>
+
+    <!-- FLAW 5: Citizen Login Form -->
+    <h3>Citizen Login (Flaw 5)</h3>
+    <form id="loginForm">
+        <label>National ID:</label>
+        <input type="text" id="loginId" placeholder="e.g. 990101105555" required>
+        <label>Password:</label>
+        <input type="password" id="loginPass" placeholder="Enter password" required>
+        <button type="submit">Login</button>
+    </form>
+    <div id="loginResult" class="result">Waiting for login...</div>
+
+    <hr style="margin: 25px 0;">
+
+    <!-- FLAW 3: Verify Citizen Status Form -->
+    <h3>Verify Citizen Status (Flaw 3)</h3>
+    <form id="verifyForm">
+        <label>National ID to Verify:</label>
+        <input type="text" id="verifyId" placeholder="Try: 990101105555 or 0000' OR '1'='1" required>
+        <button type="submit">Check Status</button>
+    </form>
+    <div id="verifyResult" class="result">Waiting for verification...</div>
+</div>
+
+<script>
+    document.getElementById("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const formData = new URLSearchParams();
+        formData.append("nationalId", document.getElementById("loginId").value);
+        formData.append("password", document.getElementById("loginPass").value);
+        const res = await fetch("/login", { method: "POST", body: formData });
+        document.getElementById("loginResult").innerText = await res.text();
+    };
+
+    document.getElementById("verifyForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const formData = new URLSearchParams();
+        formData.append("nationalId", document.getElementById("verifyId").value);
+        const res = await fetch("/verify/citizen-status", { method: "POST", body: formData });
+        document.getElementById("verifyResult").innerText = await res.text();
+    };
+</script>
+</body>
+</html>
