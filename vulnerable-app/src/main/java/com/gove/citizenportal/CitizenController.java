@@ -25,7 +25,7 @@ public class CitizenController {
     public ResponseEntity<Object> login(@RequestParam String nationalId,
                                         @RequestParam String password) {
         return ResponseEntity.ok(Map.of(
-            "message", "Authenticated over plaintext HTTP",
+            "message", "Login Successful",
             "nationalId", nationalId
         ));
     }
