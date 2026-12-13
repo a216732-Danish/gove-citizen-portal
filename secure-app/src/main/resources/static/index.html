@@ -2,149 +2,160 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GovE-Citizen Portal</title>
+    <title>GovE-Citizen Portal (Secure)</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f4f8;
-            display: flex;
-            justify-content: center;
-            padding: 40px 20px;
-            margin: 0;
-        }
-        .container {
-            background: #ffffff;
-            padding: 32px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            width: 100%;
-            max-width: 440px;
-        }
-        h1 {
-            color: #103c73;
-            font-size: 24px;
-            margin-top: 0;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        h2 {
-            color: #1e293b;
-            font-size: 18px;
-            margin-top: 24px;
-            margin-bottom: 12px;
-        }
-        label {
-            display: block;
-            font-weight: 600;
-            font-size: 14px;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-        input {
-            width: 100%;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        button {
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #1d4ed8;
-        }
-        .alert {
-            display: none;
-            margin-top: 14px;
-            padding: 12px 14px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .alert-success {
-            background-color: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-        .alert-error {
-            background-color: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-        hr {
-            border: none;
-            border-top: 1px solid #e2e8f0;
-            margin: 28px 0 8px;
-        }
+        body { font-family: sans-serif; max-width: 520px; margin: 30px auto; padding: 0 16px; }
+        label { display: block; margin-top: 8px; }
+        input, textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+        button { margin-top: 10px; padding: 6px 14px; cursor: pointer; }
+        hr { margin: 20px 0; }
+        dialog { max-width: 600px; width: 90%; border: 1px solid #333; padding: 16px; }
+        dialog pre { white-space: pre-wrap; word-break: break-word; max-height: 400px; overflow-y: auto; background: #f4f4f4; padding: 10px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>GovE-Citizen Portal</h1>
 
-        <h2>Citizen Login</h2>
-        <form id="loginForm">
-            <label for="loginId">National ID:</label>
-            <input type="text" id="loginId" name="nationalId" placeholder="e.g. 990101105555" required>
+<h1>GovE-Citizen Portal (Secure)</h1>
 
-            <label for="loginPassword">Password:</label>
-            <input type="password" id="loginPassword" name="password" placeholder="Enter password" required>
+<!-- FLAW 5: Plaintext HTTP Login -->
+<h2>1. Citizen Login (Flaw 5)</h2>
+<label>National ID:</label>
+<input type="text" id="loginId">
+<label>Password:</label>
+<input type="password" id="loginPass">
+<button onclick="loginCitizen()">Login</button>
 
-            <button type="submit">Login</button>
-        </form>
-        <div id="loginBanner" class="alert"></div>
+<hr>
 
-        <hr>
+<!-- FLAW 3: Blind SQL Injection -->
+<h2>2. Verify Citizen Status (Flaw 3)</h2>
+<label>National ID to Verify:</label>
+<input type="text" id="verifyId">
+<button onclick="verifyStatus()">Check Status</button>
 
-        <h2>Verify Citizen Status</h2>
-        <form id="verifyForm">
-            <label for="verifyId">National ID to Verify:</label>
-            <input type="text" id="verifyId" name="nationalId" placeholder="Enter National ID" required>
+<hr>
 
-            <button type="submit">Check Status</button>
-        </form>
-        <div id="verifyBanner" class="alert"></div>
-    </div>
+<!-- FLAW 1 & FLAW 6: XXE Injection & Insecure PII Logging -->
+<h2>3. Tax XML Upload (Flaw 1 &amp; Flaw 6)</h2>
+<label>Tax Filing XML Payload:</label>
+<textarea id="xmlInput" rows="6"></textarea>
+<button onclick="uploadXml()">Upload Tax XML</button>
 
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new URLSearchParams(new FormData(e.target));
-            const res = await fetch('/login', { method: 'POST', body: formData });
+<hr>
+
+<!-- FLAW 2: Path Traversal -->
+<h2>4. Document Download (Flaw 2)</h2>
+<label>Document Filename / Path:</label>
+<input type="text" id="docPath">
+<button onclick="downloadDoc()">Download Document</button>
+
+<hr>
+
+<!-- FLAW 4: Privilege Escalation / BOLA -->
+<h2>5. Admin Role Update (Flaw 4)</h2>
+<label>Target National ID:</label>
+<input type="text" id="targetId">
+<label>New Role:</label>
+<input type="text" id="newRole">
+<button onclick="updateRole()">Update Role</button>
+
+<!-- Popup Output Modal -->
+<dialog id="outputModal">
+    <h3 id="modalTitle">Response</h3>
+    <pre id="modalBody"></pre>
+    <button onclick="document.getElementById('outputModal').close()">Close</button>
+</dialog>
+
+<script>
+    function showPopup(title, content) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = content;
+        document.getElementById('outputModal').showModal();
+    }
+
+    async function loginCitizen() {
+        const nationalId = document.getElementById('loginId').value;
+        const password = document.getElementById('loginPass').value;
+        try {
+            const res = await fetch('/login', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ nationalId, password })
+            });
             const data = await res.json();
+            showPopup('Login Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
+        } catch (err) {
+            showPopup('Error', err.message);
+        }
+    }
 
-            const banner = document.getElementById('loginBanner');
-            banner.style.display = 'block';
-            banner.className = 'alert alert-success';
-            banner.textContent = `Welcome back, Citizen ${data.nationalId}! (${data.message})`;
-        });
-
-        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new URLSearchParams(new FormData(e.target));
-            const res = await fetch('/verify/citizen-status', { method: 'POST', body: formData });
+    async function verifyStatus() {
+        const nationalId = document.getElementById('verifyId').value;
+        const start = performance.now();
+        try {
+            const res = await fetch('/verify/citizenstatus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ nationalId })
+            });
             const data = await res.json();
+            const elapsed = ((performance.now() - start) / 1000).toFixed(2);
+            const msg = data.status === 'VERIFIED'
+                ? `Record Found — Citizen status is VERIFIED. (${elapsed}s)`
+                : `Record Not Found — Citizen status is UNVERIFIED. (${elapsed}s)`;
+            showPopup('Citizen Verification Output', msg);
+        } catch (err) {
+            showPopup('Error', err.message);
+        }
+    }
 
-            const banner = document.getElementById('verifyBanner');
-            banner.style.display = 'block';
-            if (data.status && data.status !== 'UNVERIFIED') {
-                banner.className = 'alert alert-success';
-                banner.textContent = `Record Found — Citizen Status: ${data.status}`;
+    async function uploadXml() {
+        const xml = document.getElementById('xmlInput').value;
+        try {
+            const res = await fetch('/api/citizen/tax/xmlupload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/xml' },
+                body: xml
+            });
+            const data = await res.json();
+            showPopup('Tax XML Upload Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
+        } catch (err) {
+            showPopup('Error', err.message);
+        }
+    }
+
+    async function downloadDoc() {
+        const path = document.getElementById('docPath').value;
+        try {
+            const res = await fetch('/download/document?path=' + encodeURIComponent(path));
+            const text = await res.text();
+            if (res.ok) {
+                showPopup('Downloaded File Content (HTTP ' + res.status + ')', text || '(Empty file)');
             } else {
-                banner.className = 'alert alert-error';
-                banner.textContent = 'Record Not Found — Citizen status is UNVERIFIED.';
+                showPopup('Download Failed (HTTP ' + res.status + ')', text || 'Blocked / Not Found');
             }
-        });
-    </script>
+        } catch (err) {
+            showPopup('Error', err.message);
+        }
+    }
+
+    async function updateRole() {
+        const targetNationalId = document.getElementById('targetId').value;
+        const newRole = document.getElementById('newRole').value;
+        try {
+            const res = await fetch('/admin/dashboard/users/role-update', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ targetNationalId, newRole })
+            });
+            const data = await res.json();
+            showPopup('Role Update Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
+        } catch (err) {
+            showPopup('Error', err.message);
+        }
+    }
+</script>
 </body>
 </html>
