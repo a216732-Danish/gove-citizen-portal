@@ -1,5 +1,9 @@
-﻿target/
+﻿oracleJdk-27/
+**/oracleJdk-27/
+target/
+**/target/
 logs/
+**/logs/
 *.log
 *.p12
 *.jks
@@ -8,3 +12,4 @@ logs/
 *.iml
 .DS_Store
 Thumbs.db
+*.zip
