@@ -1,161 +1,517 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>GovE-Citizen Portal (Vulnerable)</title>
-    <style>
-        body { font-family: sans-serif; max-width: 520px; margin: 30px auto; padding: 0 16px; }
-        label { display: block; margin-top: 8px; }
-        input, textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
-        button { margin-top: 10px; padding: 6px 14px; cursor: pointer; }
-        hr { margin: 20px 0; }
-        dialog { max-width: 600px; width: 90%; border: 1px solid #333; padding: 16px; }
-        dialog pre { white-space: pre-wrap; word-break: break-word; max-height: 400px; overflow-y: auto; background: #f4f4f4; padding: 10px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GovE-Citizen Portal — Baseline Audit (Vulnerable)</title>
+  <style>
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #d6d3d1;
+      --brand: #c2410c;
+      --brand-hover: #9a3412;
+      --brand-tint: #ffedd5;
+      --dark-bar: #1c1917;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--dark-bar);
+      color: #fafaf9;
+      border-bottom: 4px solid var(--brand);
+      padding: 1rem 1.5rem;
+    }
+    .topbar-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-box {
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .topbar small {
+      display: block;
+      color: #a8a29e;
+      font-size: 0.8rem;
+    }
+    .status-pill {
+      background: #292524;
+      border: 1px solid #ea580c;
+      color: #fdba74;
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Multi-column Bento Grid */
+    .container {
+      max-width: 1280px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      align-items: stretch;
+    }
+    .module.span-2 {
+      grid-column: span 2;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: repeat(2, 1fr); }
+      .module.span-2 { grid-column: span 2; }
+    }
+    @media (max-width: 680px) {
+      .container { grid-template-columns: 1fr; }
+      .module.span-2 { grid-column: span 1; }
+    }
+
+    .module {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.05);
+    }
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cwe-chip {
+      display: inline-block;
+      background: var(--brand-tint);
+      color: var(--brand-hover);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .module h2 {
+      margin: 0.45rem 0 0.25rem;
+      font-size: 1.05rem;
+    }
+    .module p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .mod-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: auto;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 480px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #44403c;
+      margin-bottom: 0.2rem;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      background: #fafaf9;
+      color: var(--ink);
+    }
+    input::placeholder, textarea::placeholder {
+      color: #a8a29e;
+    }
+    input:focus, textarea:focus {
+      outline: 2px solid var(--brand);
+      background: #fff;
+    }
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 0.25rem;
+    }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 0.48rem 0.95rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--brand-hover); }
+    button.ghost {
+      background: #f5f5f4;
+      color: #292524;
+      border: 1px solid var(--line);
+      font-size: 0.78rem;
+      padding: 0.42rem 0.7rem;
+    }
+    button.ghost:hover { background: #e7e5e4; }
+
+    /* Modal */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .overlay.show { display: flex; }
+    .dialog {
+      background: #fff;
+      width: 100%;
+      max-width: 640px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+    }
+    .dialog-head {
+      background: var(--dark-bar);
+      color: #fff;
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--brand);
+    }
+    .dialog-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .dialog-body {
+      padding: 1.2rem;
+    }
+    .dialog-body pre {
+      background: #1c1917;
+      color: #fef3c7;
+      border-radius: 6px;
+      padding: 0.95rem;
+      max-height: 320px;
+      overflow: auto;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0 0 1rem;
+    }
+  </style>
 </head>
 <body>
 
-<h1>GovE-Citizen Portal (Vulnerable)</h1>
+<header class="topbar">
+  <div class="topbar-wrap">
+    <div class="brand-title">
+      <span class="brand-box">GOV-E</span>
+      <div>
+        <h1>GovE-Citizen Services Portal</h1>
+        <small>Case Study 4 · Unpatched Baseline Environment</small>
+      </div>
+    </div>
+    <span class="status-pill">UNENCRYPTED HTTP :8080</span>
+  </div>
+</header>
 
-<!-- FLAW 5: Plaintext HTTP Login -->
-<h2>1. Citizen Login (Flaw 5)</h2>
-<label>National ID:</label>
-<input type="text" id="loginId">
-<label>Password:</label>
-<input type="password" id="loginPass">
-<button onclick="loginCitizen()">Login</button>
+<main class="container">
+  <!-- Module 1 -->
+  <section class="module">
+    <div>
+      <div class="mod-top">
+        <span class="cwe-chip">Flaw 5 · CWE-319</span>
+      </div>
+      <h2>1. Citizen Authentication</h2>
+      <p>Authenticates credentials over plaintext HTTP without TLS or hardened session cookies.</p>
+    </div>
+    <div class="mod-form">
+      <div>
+        <label for="loginId">National ID</label>
+        <input id="loginId" type="text" placeholder="e.g. 990101105555" />
+      </div>
+      <div>
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="Enter password" />
+      </div>
+      <div class="actions">
+        <button onclick="loginCitizen()">Sign In</button>
+      </div>
+    </div>
+  </section>
 
-<hr>
+  <!-- Module 2 -->
+  <section class="module">
+    <div>
+      <div class="mod-top">
+        <span class="cwe-chip">Flaw 3 · CWE-89</span>
+      </div>
+      <h2>2. Citizen Status Lookup</h2>
+      <p>Queries database records by concatenating raw user input directly into SQL syntax.</p>
+    </div>
+    <div class="mod-form">
+      <div>
+        <label for="verifyId">National ID to Verify</label>
+        <input id="verifyId" type="text" placeholder="e.g. 990101105555" />
+      </div>
+      <div class="actions">
+        <button onclick="verifyStatus()">Verify Record</button>
+        <button class="ghost" onclick="document.getElementById('verifyId').value = &quot;990101105555' AND SLEEP(5000)=1 --&quot;">Fill SQLi</button>
+      </div>
+    </div>
+  </section>
 
-<!-- FLAW 3: Blind SQL Injection -->
-<h2>2. Verify Citizen Status (Flaw 3)</h2>
-<label>National ID to Verify:</label>
-<input type="text" id="verifyId">
-<button onclick="verifyStatus()">Check Status</button>
+  <!-- Module 4 -->
+  <section class="module">
+    <div>
+      <div class="mod-top">
+        <span class="cwe-chip">Flaw 2 · CWE-22</span>
+      </div>
+      <h2>4. Document Retrieval</h2>
+      <p>Appends requested filename onto <code>documents/</code> without blocking <code>../</code> traversal.</p>
+    </div>
+    <div class="mod-form">
+      <div>
+        <label for="docPath">Document Filename / Path</label>
+        <input id="docPath" type="text" placeholder="e.g. tax_receipt.pdf" />
+      </div>
+      <div class="actions">
+        <button onclick="downloadDocument()">Fetch Document</button>
+        <button class="ghost" onclick="document.getElementById('docPath').value = '../pom.xml'">Fill ../pom.xml</button>
+      </div>
+    </div>
+  </section>
 
-<hr>
+  <!-- Module 3 (Wide Card) -->
+  <section class="module span-2">
+    <div>
+      <div class="mod-top">
+        <span class="cwe-chip">Flaw 1 (CWE-611) &amp; Flaw 6 (CWE-532)</span>
+      </div>
+      <h2>3. Tax Filing XML Submission</h2>
+      <p>Parses XML with external entities enabled and writes unmasked National ID &amp; income to disk logs.</p>
+    </div>
+    <div class="mod-form">
+      <div>
+        <label for="xmlPayload">XML Document Payload</label>
+        <textarea id="xmlPayload" placeholder="<tax><name>...</name><nationalId>...</nationalId><income>...</income></tax>"></textarea>
+      </div>
+      <div class="actions">
+        <button onclick="uploadTaxXml()">Submit Tax XML</button>
+        <button class="ghost" onclick="fillXxe()">Fill XXE Payload</button>
+        <button class="ghost" onclick="fillNormalXml()">Fill Normal XML</button>
+      </div>
+    </div>
+  </section>
 
-<!-- FLAW 1 & FLAW 6: XXE Injection & Insecure PII Logging -->
-<h2>3. Tax XML Upload (Flaw 1 &amp; Flaw 6)</h2>
-<label>Tax Filing XML Payload:</label>
-<textarea id="xmlInput" rows="6"></textarea>
-<button onclick="uploadXml()">Upload Tax XML</button>
+  <!-- Module 5 -->
+  <section class="module">
+    <div>
+      <div class="mod-top">
+        <span class="cwe-chip">Flaw 4 · CWE-862</span>
+      </div>
+      <h2>5. Admin Role Control</h2>
+      <p>Updates citizen privileges in the database without verifying caller role or session.</p>
+    </div>
+    <div class="mod-form">
+      <div class="field-row">
+        <div>
+          <label for="targetId">Target ID</label>
+          <input id="targetId" type="text" placeholder="990101105555" />
+        </div>
+        <div>
+          <label for="newRole">New Role</label>
+          <input id="newRole" type="text" placeholder="ADMIN" />
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="updateRole()">Apply Role Change</button>
+      </div>
+    </div>
+  </section>
+</main>
 
-<hr>
-
-<!-- FLAW 2: Path Traversal -->
-<h2>4. Document Download (Flaw 2)</h2>
-<label>Document Filename / Path:</label>
-<input type="text" id="docPath">
-<button onclick="downloadDoc()">Download Document</button>
-
-<hr>
-
-<!-- FLAW 4: Privilege Escalation / BOLA -->
-<h2>5. Admin Role Update (Flaw 4)</h2>
-<label>Target National ID:</label>
-<input type="text" id="targetId">
-<label>New Role:</label>
-<input type="text" id="newRole">
-<button onclick="updateRole()">Update Role</button>
-
-<!-- Popup Output Modal -->
-<dialog id="outputModal">
-    <h3 id="modalTitle">Response</h3>
-    <pre id="modalBody"></pre>
-    <button onclick="document.getElementById('outputModal').close()">Close</button>
-</dialog>
+<!-- Response Modal -->
+<div id="resultModal" class="overlay" onclick="if(event.target===this) closeModal()">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="modalTitle">Response Output</h3>
+      <button class="ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="dialog-body">
+      <pre id="modalBody"></pre>
+      <button onclick="closeModal()">Close Window</button>
+    </div>
+  </div>
+</div>
 
 <script>
-    function showPopup(title, content) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalBody').textContent = content;
-        document.getElementById('outputModal').showModal();
-    }
+  function showModal(title, content) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = content;
+    document.getElementById('resultModal').classList.add('show');
+  }
 
-    async function loginCitizen() {
-        const nationalId = document.getElementById('loginId').value;
-        const password = document.getElementById('loginPass').value;
-        try {
-            const res = await fetch('/login', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ nationalId, password })
-            });
-            const data = await res.json();
-            showPopup('Login Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
-        } catch (err) {
-            showPopup('Error', err.message);
-        }
-    }
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('show');
+  }
 
-    async function verifyStatus() {
-        const nationalId = document.getElementById('verifyId').value;
-        const start = performance.now();
-        try {
-            const res = await fetch('/verify/citizenstatus', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ nationalId })
-            });
-            const data = await res.json();
-            const elapsed = ((performance.now() - start) / 1000).toFixed(2);
-            const msg = data.status === 'VERIFIED'
-                ? `Record Found — Citizen status is VERIFIED. (${elapsed}s)`
-                : `Record Not Found — Citizen status is UNVERIFIED. (${elapsed}s)`;
-            showPopup('Citizen Verification Output', msg);
-        } catch (err) {
-            showPopup('Error', err.message);
-        }
+  function formatOutput(text) {
+    try {
+      return JSON.stringify(JSON.parse(text), null, 2);
+    } catch (e) {
+      return text;
     }
+  }
 
-    async function uploadXml() {
-        const xml = document.getElementById('xmlInput').value;
-        try {
-            const res = await fetch('/api/citizen/tax/xmlupload', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/xml' },
-                body: xml
-            });
-            const data = await res.json();
-            showPopup('Tax XML Upload Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
-        } catch (err) {
-            showPopup('Error', err.message);
-        }
-    }
+  function fillXxe() {
+    document.getElementById('xmlPayload').value =
+      '<!DOCTYPE tax [<!ENTITY xxe SYSTEM "file:///C:/Windows/win.ini">]>\n' +
+      '<tax><name>&xxe;</name><nationalId>990101105555</nationalId><income>85000.00</income></tax>';
+  }
 
-    async function downloadDoc() {
-        const path = document.getElementById('docPath').value;
-        try {
-            const res = await fetch('/download/document?path=' + encodeURIComponent(path));
-            const text = await res.text();
-            if (res.ok) {
-                showPopup('Downloaded File Content (HTTP ' + res.status + ')', text || '(Empty file)');
-            } else {
-                showPopup('Download Failed (HTTP ' + res.status + ')', text || 'Blocked / Not Found');
-            }
-        } catch (err) {
-            showPopup('Error', err.message);
-        }
-    }
+  function fillNormalXml() {
+    document.getElementById('xmlPayload').value =
+      '<tax><name>Ahmad bin Razak</name><nationalId>990101105555</nationalId><income>85000.00</income></tax>';
+  }
 
-    async function updateRole() {
-        const targetNationalId = document.getElementById('targetId').value;
-        const newRole = document.getElementById('newRole').value;
-        try {
-            const res = await fetch('/admin/dashboard/users/role-update', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ targetNationalId, newRole })
-            });
-            const data = await res.json();
-            showPopup('Role Update Output (HTTP ' + res.status + ')', JSON.stringify(data, null, 2));
-        } catch (err) {
-            showPopup('Error', err.message);
-        }
+  async function loginCitizen() {
+    const nationalId = document.getElementById('loginId').value;
+    const password = document.getElementById('loginPass').value;
+    try {
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ nationalId, password })
+      });
+      const text = await res.text();
+      showModal(`Login Output (HTTP ${res.status})`, formatOutput(text));
+    } catch (err) {
+      showModal('Network Error', err.message);
     }
+  }
+
+  async function verifyStatus() {
+    const nationalId = document.getElementById('verifyId').value;
+    const start = performance.now();
+    try {
+      const res = await fetch('/verify/citizen-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ nationalId })
+      });
+      const elapsed = ((performance.now() - start) / 1000).toFixed(2);
+      const data = await res.json();
+      const label = data.status === 'VERIFIED'
+        ? `Record Found - Citizen status is VERIFIED. (${elapsed}s)`
+        : `Record Not Found - Citizen status is UNVERIFIED. (${elapsed}s)`;
+      showModal('Citizen Verification Output', label);
+    } catch (err) {
+      showModal('Network Error', err.message);
+    }
+  }
+
+  async function uploadTaxXml() {
+    const xmlPayload = document.getElementById('xmlPayload').value;
+    try {
+      const res = await fetch('/api/citizen/tax/xml-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/xml' },
+        body: xmlPayload
+      });
+      const text = await res.text();
+      showModal(`Tax XML Upload Output (HTTP ${res.status})`, formatOutput(text));
+    } catch (err) {
+      showModal('Network Error', err.message);
+    }
+  }
+
+  async function downloadDocument() {
+    const path = document.getElementById('docPath').value;
+    try {
+      const res = await fetch('/download/document?path=' + encodeURIComponent(path));
+      const text = await res.text();
+      if (!res.ok) {
+        showModal(`Download Failed (HTTP ${res.status})`, text || 'Blocked / Not Found');
+      } else {
+        showModal(`Downloaded File Content (HTTP ${res.status})`, text);
+      }
+    } catch (err) {
+      showModal('Network Error', err.message);
+    }
+  }
+
+  async function updateRole() {
+    const targetNationalId = document.getElementById('targetId').value;
+    const newRole = document.getElementById('newRole').value;
+    try {
+      const res = await fetch('/admin/dashboard/users/role-update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ targetNationalId, newRole })
+      });
+      const text = await res.text();
+      showModal(`Role Update Output (HTTP ${res.status})`, formatOutput(text));
+    } catch (err) {
+      showModal('Network Error', err.message);
+    }
+  }
 </script>
 </body>
 </html>
